@@ -16,6 +16,9 @@ pub struct Color {
 }
 
 impl Color {
+    pub fn new(r: u8, g: u8, b: u8) -> Color {
+        Color { r, g, b }
+    }
     pub fn hex(&self) -> String {
         format!("#{:02x?}{:02x?}{:02x?}", self.r, self.g, self.b)
     }
