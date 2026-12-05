@@ -1,10 +1,11 @@
 use crate::Attributes;
 
-use crate::units::{Measure, Rect};
+use crate::units::{Font, Rect};
 
 pub struct Element {
     pub name: String,
     pub container: bool,
+    pub plain_text: bool,
     pub attributes: Attributes,
     children: Vec<Element>,
 }
@@ -20,7 +21,7 @@ impl Color {
         Color { r, g, b }
     }
     pub fn hex(&self) -> String {
-        format!("#{:02x?}{:02x?}{:02x?}", self.r, self.g, self.b)
+        return format!("#{:02x?}{:02x?}{:02x?}", self.r, self.g, self.b);
     }
 }
 
@@ -32,18 +33,33 @@ impl Element {
                 container,
                 attributes: e,
                 children: Vec::new(),
+                plain_text: false,
             },
             None => Element {
                 name,
                 container,
                 attributes: Attributes::new(),
                 children: Vec::new(),
+                plain_text: false,
             },
+        }
+    }
+
+    pub fn new_plain_text(text: String) -> Element {
+        Element {
+            name: text,
+            container: false,
+            attributes: Attributes::new(),
+            children: Vec::new(),
+            plain_text: true,
         }
     }
 
     pub fn render_to_string(&mut self) -> String {
         let mut s = format!("<{}", self.name);
+        if self.plain_text {
+            return self.name.clone();
+        }
         for a in self.attributes.keys_sorted() {
             let item = self.attributes.get(&a);
             match item {
@@ -118,8 +134,29 @@ pub struct Group {}
 
 pub struct Text {
     bounds: Rect,
+    text: String,
+    font: &'static Font<'static>,
 }
 
+impl Text {
+    pub fn new(bounds: Rect, text: String, font: &'static Font) -> Text {
+        Text { bounds, text, font }
+    }
+
+    pub fn to_element(&self) -> Element {
+        let mut attr = Attributes::new();
+        attr.add("x", &self.bounds.x);
+        attr.add("y", &self.bounds.y);
+        attr.add("width", &self.bounds.w);
+        attr.add("height", &self.bounds.h);
+        self.font.add_to_attributes(&mut attr);
+        let mut element = Element::new(String::from("text"), Some(attr), true);
+        element.add_child(Element::new_plain_text(self.text.clone()));
+        element
+    }
+}
+
+/*
 pub struct Circle {
     x: f32,
     y: f32,
@@ -136,3 +173,4 @@ pub struct Line {
     y1: f32,
     y2: f32,
 }
+*/

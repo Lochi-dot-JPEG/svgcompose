@@ -2,7 +2,7 @@ use itertools::Itertools;
 use std::collections::{HashMap, hash_map::Keys};
 
 pub mod elements;
-mod units;
+pub mod units;
 use elements::*;
 
 pub use units::{
