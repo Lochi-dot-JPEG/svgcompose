@@ -146,7 +146,12 @@ impl Text {
     pub fn to_element(&self) -> Element {
         let mut attr = Attributes::new();
         attr.add("x", &self.bounds.x);
-        attr.add("y", &self.bounds.y);
+        let line_height = self.font.size;
+        match line_height {
+            Some(h) => attr.add("y", self.bounds.y + h),
+            None => attr.add("y", &self.bounds.y),
+        }
+
         attr.add("width", &self.bounds.w);
         attr.add("height", &self.bounds.h);
         self.font.add_to_attributes(&mut attr);

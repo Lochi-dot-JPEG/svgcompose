@@ -1,28 +1,54 @@
+use std::ops::Add;
+
 use crate::Attributes;
 
-#[derive(Debug, Copy, Clone)]
-pub enum Measure {
+/*pub enum Measure {
     Px(f32), // Pixels
     Pc(f32), // Percentage
+}*/
+
+#[derive(Debug, Copy, Clone)]
+pub struct Measure {
+    pub px: f32,
 }
 
 impl std::fmt::Display for Measure {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        match self {
-            Measure::Px(e) => write!(f, "{}", e),
-            Measure::Pc(e) => write!(f, "{}%", e),
+        write!(f, "{}", self.px);
+        return Ok(());
+    }
+}
+
+impl Add for Measure {
+    type Output = Self;
+    fn add(self, rhs: Self) -> Self::Output {
+        return Measure {
+            px: self.px + rhs.px,
+        };
+    }
+}
+
+impl Add<f32> for Measure {
+    type Output = Measure;
+
+    fn add(self, other: f32) -> Self::Output {
+        Measure {
+            px: other + self.px,
         }
     }
 }
 
 impl Measure {
+    pub fn px(px: f32) -> Measure {
+        Measure { px }
+    }
     // Gives a length relative to a reference length, needed for percentages
-    pub fn length_from_reference(&self, reference: f32) -> f32 {
+    /*pub fn length_from_reference(&self, reference: f32) -> f32 {
         match &self {
             Self::Px(e) => e.clone(),
             Self::Pc(e) => e / 100. * reference,
         }
-    }
+    }*/
 }
 
 #[derive(Debug, Copy, Clone)]
