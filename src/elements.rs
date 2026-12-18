@@ -1,10 +1,12 @@
 use crate::units::{Font, Rect};
 
 mod plaintext;
+mod rect;
 mod root;
 mod text;
 
 pub use plaintext::PlainText;
+pub use rect::Rectangle;
 pub use root::Root;
 pub use text::Text;
 
@@ -47,8 +49,10 @@ impl<'a> Element<'a> {
     pub fn render_to_string(&self) -> String {
         let mut s = String::from("");
         s.push_str(&self.element_type.render_opening_tag());
-        s.push_str(&self.render_children());
-        s.push_str(&self.element_type.render_closing_tag());
+        if self.element_type.is_container() {
+            s.push_str(&self.render_children());
+            s.push_str(&self.element_type.render_closing_tag());
+        }
         s
     }
 
@@ -116,36 +120,6 @@ impl<'a> Element<'a> {
         }
         self.children.push(child);
     }
-}
-
-pub struct Rectangle {
-    bounds: Rect,
-    fill: Color,
-}
-    /* TODO
-
-impl Rectangle {
-    pub fn new(bounds: Rect) -> Rectangle {
-        Rectangle {
-            bounds,
-            fill: Color { r: 0, g: 0, b: 0 },
-        }
-    }
-    pub fn fill(self, color: Color) -> Rectangle {
-        Rectangle {
-            fill: color,
-            ..self
-        }
-    }
-    pub fn to_element(&self) -> Element {
-        let mut attr = Attributes::new();
-        attr.add("x", &self.bounds.x);
-        attr.add("y", &self.bounds.y);
-        attr.add("width", &self.bounds.w);
-        attr.add("height", &self.bounds.h);
-        attr.add("fill", &self.fill.hex());
-        Element::new();
-    }*/
 }
 
 /* TODO
