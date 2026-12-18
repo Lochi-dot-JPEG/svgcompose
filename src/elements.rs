@@ -11,8 +11,6 @@ pub use root::Root;
 pub use text::Text;
 
 pub trait ElementType {
-    //fn get_name(&self) -> String;
-    //fn set_container(&self, set: bool);
     fn render_opening_tag(&self) -> String;
     fn render_closing_tag(&self) -> String;
     fn is_container(&self) -> bool;
@@ -68,51 +66,6 @@ impl<'a> Element<'a> {
         }
         s
     }
-
-    /*pub fn new_plain_text(text: String) -> Element {
-        Element {
-            name: text,
-            container: false,
-            attributes: Attributes::new(),
-            children: Vec::new(),
-            plain_text: true,
-        }
-    }*/
-
-    /*pub fn render_to_string(&mut self) -> String {
-        let mut s = format!("<{}", self.name);
-        for a in self.attributes.keys_sorted() {
-            let item = self.attributes.get(&a);
-            match item {
-                Some(e) => {
-                    s.push(' ');
-                    s.push_str(&a);
-                    s.push_str("=\"");
-                    s.push_str(e);
-                    s.push('"');
-                }
-                None => (),
-            }
-        }
-        if !self.container {
-            s.push_str("/>");
-        } else {
-            s.push('>');
-
-            for element in &mut self.children {
-                let render = element.render_to_string();
-                s.push('\n');
-                s.push_str(&render);
-            }
-            if !self.children.is_empty() {
-                s.push('\n');
-            }
-            s.push_str("</");
-            s.push_str(&self.name);
-            s.push_str(">");
-        }
-        return s;
-    }*/
 
     pub fn add_child(&mut self, child: Element<'a>) {
         if !self.element_type.is_container() {

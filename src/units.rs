@@ -66,19 +66,18 @@ impl Rect {
 }
 
 pub struct Font<'a> {
+    pub data: &'a [u8],
     pub family: Option<&'a str>,
-    pub size: Option<f32>,
+    pub size: f32,
     pub weight: Option<f32>,
     pub style: Option<&'a str>,
 }
 
 impl<'a> Font<'a> {
     pub fn add_to_attributes(&self, attributes: &mut Attributes) {
+        attributes.add("font-size", &self.size);
         if let Some(family) = &self.family {
             attributes.add("font-family", family);
-        }
-        if let Some(size) = &self.size {
-            attributes.add("font-size", size);
         }
         if let Some(weight) = &self.weight {
             attributes.add("font-weight", weight);

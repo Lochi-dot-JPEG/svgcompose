@@ -2,6 +2,7 @@ use itertools::Itertools;
 use std::collections::{HashMap, hash_map::Keys};
 
 pub mod elements;
+mod render_text;
 pub mod units;
 use elements::*;
 
