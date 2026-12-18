@@ -39,18 +39,18 @@ impl ElementType for Text {
 
         s.push_str(&attr.render());
         s.push('>');
-        return s;
-    }
-
-    fn is_container(&self) -> bool {
-        true
-    }
-
-    fn render_closing_tag(&self) -> String {
-        let mut s = format!("</");
+        s.push_str(&self.text);
         s.push_str("</");
         s.push_str("text");
         s.push_str(">");
         return s;
+    }
+
+    fn is_container(&self) -> bool {
+        false
+    }
+
+    fn render_closing_tag(&self) -> String {
+        panic!("Text should not render closing");
     }
 }
