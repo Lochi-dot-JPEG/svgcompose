@@ -1,13 +1,24 @@
-use crate::Attributes;
-
 use crate::units::{Font, Rect};
 
-pub struct Element {
-    pub name: String,
-    pub container: bool,
-    pub plain_text: bool,
-    pub attributes: Attributes,
-    children: Vec<Element>,
+mod plaintext;
+mod root;
+mod text;
+
+pub use plaintext::PlainText;
+pub use root::Root;
+pub use text::Text;
+
+pub trait ElementType {
+    //fn get_name(&self) -> String;
+    //fn set_container(&self, set: bool);
+    fn render_opening_tag(&self) -> String;
+    fn render_closing_tag(&self) -> String;
+    fn is_container(&self) -> bool;
+}
+
+pub struct Element<'a> {
+    pub element_type: Box<dyn ElementType + 'a>,
+    children: Vec<Element<'a>>,
 }
 
 pub struct Color {
@@ -25,27 +36,36 @@ impl Color {
     }
 }
 
-impl Element {
-    pub fn new(name: String, attributes: Option<Attributes>, container: bool) -> Element {
-        match attributes {
-            Some(e) => Element {
-                name,
-                container,
-                attributes: e,
-                children: Vec::new(),
-                plain_text: false,
-            },
-            None => Element {
-                name,
-                container,
-                attributes: Attributes::new(),
-                children: Vec::new(),
-                plain_text: false,
-            },
+impl<'a> Element<'a> {
+    pub fn new<T: ElementType + 'a>(element_type: T) -> Element<'a> {
+        Element {
+            element_type: Box::new(element_type),
+            children: Vec::new(),
         }
     }
 
-    pub fn new_plain_text(text: String) -> Element {
+    pub fn render_to_string(&self) -> String {
+        let mut s = String::from("");
+        s.push_str(&self.element_type.render_opening_tag());
+        s.push_str(&self.render_children());
+        s.push_str(&self.element_type.render_closing_tag());
+        s
+    }
+
+    pub fn render_children(&self) -> String {
+        let mut s = String::from("");
+        for element in &self.children {
+            let render = element.render_to_string();
+            s.push('\n');
+            s.push_str(&render);
+        }
+        if !self.children.is_empty() {
+            s.push('\n');
+        }
+        s
+    }
+
+    /*pub fn new_plain_text(text: String) -> Element {
         Element {
             name: text,
             container: false,
@@ -53,13 +73,10 @@ impl Element {
             children: Vec::new(),
             plain_text: true,
         }
-    }
+    }*/
 
-    pub fn render_to_string(&mut self) -> String {
+    /*pub fn render_to_string(&mut self) -> String {
         let mut s = format!("<{}", self.name);
-        if self.plain_text {
-            return self.name.clone();
-        }
         for a in self.attributes.keys_sorted() {
             let item = self.attributes.get(&a);
             match item {
@@ -91,10 +108,10 @@ impl Element {
             s.push_str(">");
         }
         return s;
-    }
+    }*/
 
-    pub fn add_child(&mut self, child: Element) {
-        if !self.container {
+    pub fn add_child(&mut self, child: Element<'a>) {
+        if !self.element_type.is_container() {
             panic!("Can't add child without being a container")
         }
         self.children.push(child);
@@ -105,6 +122,7 @@ pub struct Rectangle {
     bounds: Rect,
     fill: Color,
 }
+    /* TODO
 
 impl Rectangle {
     pub fn new(bounds: Rect) -> Rectangle {
@@ -126,51 +144,22 @@ impl Rectangle {
         attr.add("width", &self.bounds.w);
         attr.add("height", &self.bounds.h);
         attr.add("fill", &self.fill.hex());
-        Element::new(String::from("rect"), Some(attr), false)
-    }
+        Element::new();
+    }*/
 }
 
+/* TODO
 pub struct Group {}
-
-pub struct Text {
+pub struct Image {
     bounds: Rect,
-    text: String,
-    font: &'static Font<'static>,
+    attributes: Attributes,
 }
-
-impl Text {
-    pub fn new(bounds: Rect, text: String, font: &'static Font) -> Text {
-        Text { bounds, text, font }
-    }
-
-    pub fn to_element(&self) -> Element {
-        let mut attr = Attributes::new();
-        attr.add("x", &self.bounds.x);
-        let line_height = self.font.size;
-        match line_height {
-            Some(h) => attr.add("y", self.bounds.y + h),
-            None => attr.add("y", &self.bounds.y),
-        }
-
-        attr.add("width", &self.bounds.w);
-        attr.add("height", &self.bounds.h);
-        self.font.add_to_attributes(&mut attr);
-        let mut element = Element::new(String::from("text"), Some(attr), true);
-        element.add_child(Element::new_plain_text(self.text.clone()));
-        element
-    }
-}
-
-/*
 pub struct Circle {
     x: f32,
     y: f32,
     r: f32,
 }
 
-pub struct Image {
-    bounds: Rect,
-}
 
 pub struct Line {
     x1: f32,

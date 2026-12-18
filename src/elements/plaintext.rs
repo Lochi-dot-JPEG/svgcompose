@@ -1,0 +1,23 @@
+use super::ElementType;
+
+/// Plain text to be put as a child of container elements
+/// e.g. Adding the text inside text elements
+pub struct PlainText {
+    text: String,
+}
+impl PlainText {
+    pub fn new(text: String) -> PlainText {
+        PlainText { text }
+    }
+}
+impl ElementType for PlainText {
+    fn is_container(&self) -> bool {
+        false
+    }
+    fn render_opening_tag(&self) -> String {
+        return self.text.clone();
+    }
+    fn render_closing_tag(&self) -> String {
+        panic!("Should not render closing tag for PlainText");
+    }
+}
