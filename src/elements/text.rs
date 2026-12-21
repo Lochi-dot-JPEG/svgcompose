@@ -43,8 +43,6 @@ impl ElementType for Text {
             let slices = wrap_text(&self.text, &face, &self.font, &self.bounds.w.px);
             for i in 0..slices.len() {
                 let slice = slices[i];
-                println!("{}", s);
-
                 s.push_str(&self.render_line_to_xml(slice, i));
             }
         }

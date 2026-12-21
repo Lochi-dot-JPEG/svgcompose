@@ -1,10 +1,12 @@
 use crate::units::{Font, Rect};
 
+mod image;
 mod plaintext;
 mod rect;
 mod root;
 mod text;
 
+pub use image::Image;
 pub use plaintext::PlainText;
 pub use rect::Rectangle;
 pub use root::Root;
