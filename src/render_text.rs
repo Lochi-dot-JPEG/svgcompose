@@ -25,7 +25,7 @@ pub fn wrap_text<'a>(text: &'a str, face: &Face, font: &Font, max_length: &f32) 
     loop {
         let next = char_indices.next();
         if let Some(n) = next {
-            if n.1 == ' ' || n.1 == '\n' {
+            if n.1 == ' ' || n.1 == '\n' || n.0 == text.len() - 1 {
                 let line_slice = &text[line_start..n.0];
                 let len = get_text_line_length(line_slice, face, &font.size);
                 if len > *max_length {
