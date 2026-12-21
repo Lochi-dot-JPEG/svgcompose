@@ -51,7 +51,8 @@ pub fn wrap_text(text: &str, face: &Face, font: &Font, max_length: &f32) -> Vec<
                 let line_slice = &text[line_start..n.0 + 1];
                 let len = get_text_line_length(line_slice, face, &font.size);
                 if len > *max_length {
-                    let slice_lines = wrap_word(line_slice, face, font, max_length);
+                    let last_word_slice = &text[line_end..n.0 + 1];
+                    let slice_lines = wrap_word(last_word_slice, face, font, max_length);
                     if slice_lines.len() == 1 {
                         if line_end == 0 {
                             lines.push(String::from(line_slice));
