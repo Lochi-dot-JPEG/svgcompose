@@ -39,8 +39,15 @@ impl ElementType for Text {
         // TODO line length stuff
         let f = ttf_parser::Face::from_slice(self.font.data, 0);
 
-        if let Ok(face) = f {
+        if let Ok(face) = &f {
             let line_len = get_text_line_length(&self.text, face, &self.font.size);
+
+            let slices = wrap_text(&self.text, &face, &self.font, &self.bounds.w.px);
+            for s in slices
+            // TODO generate a bunch of text elements
+            {
+                println!("{}", s);
+            }
 
             // Debugging rect
             let add = format!(
