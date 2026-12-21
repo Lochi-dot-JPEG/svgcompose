@@ -22,6 +22,7 @@ fn wrap_word<'a>(text: &'a str, face: &Face, font: &Font, max_length: &f32) -> V
     let dash_length = get_text_line_length("-", face, &font.size);
     while !text.is_empty() {
         // Loop from the length of text, down until it fits
+        //for (i,_) in text.char_indices().skip(1); TODO
         for i in 0..text.len() {
             let last_point = text.len() - i;
             let test_slice = &text[..last_point];
@@ -50,31 +51,27 @@ pub fn wrap_text(text: &str, face: &Face, font: &Font, max_length: &f32) -> Vec<
                 let line_slice = &text[line_start..n.0 + 1];
                 let len = get_text_line_length(line_slice, face, &font.size);
                 if len > *max_length {
-                    if line_end == 0 {
-                        let slice_lines = wrap_word(line_slice, face, font, max_length);
-                        if slice_lines.len() == 1 {
+                    let slice_lines = wrap_word(line_slice, face, font, max_length);
+                    if slice_lines.len() == 1 {
+                        if line_end == 0 {
                             lines.push(String::from(line_slice));
                             line_start = n.0;
                         } else {
-                            let mut chars_added = 0;
-                            for line in 0..(slice_lines.len() - 1) {
-                                chars_added += slice_lines[line].len();
-                                lines.push(format!("{}-", slice_lines[line]));
-                            }
-                            // Cut off length of final slice
-                            line_start = n.0 - slice_lines[slice_lines.len() - 1].len();
-                            line_end += chars_added;
-                            //TODO
+                            let last_line_slice = &text[line_start..line_end];
+                            lines.push(String::from(last_line_slice));
+                            line_start = line_end;
+                            line_end = n.0;
                         }
                     } else {
-                        let last_line_slice = &text[line_start..line_end];
-                        lines.push(String::from(last_line_slice));
-                        line_start = line_end;
+                        let mut chars_added = 0;
+                        for line in 0..(slice_lines.len() - 1) {
+                            chars_added += slice_lines[line].len();
+                            lines.push(format!("{}-", slice_lines[line]));
+                        }
+                        // Cut off length of final slice
+                        line_start = n.0 + 1 - slice_lines[slice_lines.len() - 1].len();
                         line_end = n.0;
-
-                        // TODO check if this line is finished too??
-                        // TODO If a word is longer than the line, truncate it and loop with a "-" on the
-                        // end
+                        //TODO
                     }
                 } else {
                     // Update for next line to end at this word
