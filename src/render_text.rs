@@ -8,7 +8,7 @@ pub fn get_text_line_length(text: &str, face: &Face, font_size: &f32) -> f32 {
         let id = face.glyph_index(char);
         if let Some(glyph) = id {
             if let Some(width) = face.glyph_hor_advance(glyph) {
-                len += width as f32 * font_size / 1024.;
+                len += width as f32 * font_size / face.units_per_em() as f32;
             }
         }
     }
