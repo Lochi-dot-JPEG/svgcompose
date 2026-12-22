@@ -44,6 +44,7 @@ pub fn wrap_text(text: &str, face: &Face, font: &Font, max_length: &f32) -> Vec<
     let mut line_start = 0;
     let mut line_end = 0;
     let mut lines = Vec::new();
+    // TODO clean up this mess or at least comment it a bit
     loop {
         let next = char_indices.next();
         if let Some(n) = next {
@@ -52,18 +53,10 @@ pub fn wrap_text(text: &str, face: &Face, font: &Font, max_length: &f32) -> Vec<
                 let len = get_text_line_length(line_slice, face, &font.size);
                 if len > *max_length {
                     let last_word_slice = &text[line_end..n.0 + 1];
-                    let slice_lines = wrap_word(last_word_slice, face, font, max_length);
-                    if slice_lines.len() == 1 {
-                        if line_end == 0 {
-                            lines.push(String::from(line_slice));
-                            line_start = n.0;
-                        } else {
-                            let last_line_slice = &text[line_start..line_end];
-                            lines.push(String::from(last_line_slice));
-                            line_start = line_end;
-                            line_end = n.0;
-                        }
-                    } else {
+                    // If the last word is longer than a line,
+                    // slice the whole thing
+                    if get_text_line_length(last_word_slice, face, &font.size) > *max_length {
+                        let slice_lines = wrap_word(line_slice, face, font, max_length);
                         let mut chars_added = 0;
                         for line in 0..(slice_lines.len() - 1) {
                             chars_added += slice_lines[line].len();
@@ -73,6 +66,16 @@ pub fn wrap_text(text: &str, face: &Face, font: &Font, max_length: &f32) -> Vec<
                         line_start = n.0 + 1 - slice_lines[slice_lines.len() - 1].len();
                         line_end = n.0;
                         //TODO
+                    } else {
+                        if line_end == 0 {
+                            lines.push(String::from(line_slice));
+                            line_start = n.0;
+                        } else {
+                            let last_line_slice = &text[line_start..line_end];
+                            lines.push(String::from(last_line_slice));
+                            line_start = line_end;
+                            line_end = n.0;
+                        }
                     }
                 } else {
                     // Update for next line to end at this word
