@@ -25,7 +25,8 @@ impl Text {
         s.push_str(&attr.render());
         s.push('>');
 
-        s.push_str(slice);
+        let plaintext = PlainText::new(String::from(slice));
+        s.push_str(&plaintext.render_opening_tag());
         s.push_str("</");
         s.push_str("text");
         s.push_str(">");

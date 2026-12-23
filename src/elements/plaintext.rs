@@ -7,7 +7,11 @@ pub struct PlainText {
 }
 impl PlainText {
     pub fn new(text: String) -> PlainText {
-        PlainText { text }
+        let mut encoded_text = text;
+        encoded_text = encoded_text.replace("&", "&amp;");
+        encoded_text = encoded_text.replace("<", "&lt;");
+        encoded_text = encoded_text.replace(">", "&gt;");
+        PlainText { text: encoded_text }
     }
 }
 impl ElementType for PlainText {
