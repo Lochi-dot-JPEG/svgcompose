@@ -1,7 +1,7 @@
 use crate::units::{Font, Rect};
 
 mod image;
-mod plaintext;
+pub mod plaintext;
 mod rect;
 mod root;
 mod text;

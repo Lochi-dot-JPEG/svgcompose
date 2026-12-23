@@ -1,5 +1,5 @@
 use super::*;
-use crate::Attributes;
+use crate::{Attributes, escape_html};
 
 pub struct Image {
     bounds: Rect,
@@ -8,6 +8,7 @@ pub struct Image {
 
 impl Image {
     pub fn new(bounds: Rect, uri: String) -> Image {
+        let uri = escape_html(uri);
         Image { bounds, uri }
     }
 }

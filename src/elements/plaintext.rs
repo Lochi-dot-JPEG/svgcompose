@@ -5,15 +5,22 @@ use super::ElementType;
 pub struct PlainText {
     text: String,
 }
+
+pub fn escape_html(text: String) -> String {
+    let mut encoded_text = text;
+    encoded_text = encoded_text.replace("&", "&amp;");
+    encoded_text = encoded_text.replace("<", "&lt;");
+    encoded_text = encoded_text.replace(">", "&gt;");
+    encoded_text
+}
+
 impl PlainText {
     pub fn new(text: String) -> PlainText {
-        let mut encoded_text = text;
-        encoded_text = encoded_text.replace("&", "&amp;");
-        encoded_text = encoded_text.replace("<", "&lt;");
-        encoded_text = encoded_text.replace(">", "&gt;");
+        let encoded_text = escape_html(text);
         PlainText { text: encoded_text }
     }
 }
+
 impl ElementType for PlainText {
     fn is_container(&self) -> bool {
         false
