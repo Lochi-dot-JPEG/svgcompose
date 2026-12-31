@@ -16,7 +16,7 @@ impl Root {
 
 impl ElementType for Root {
     fn render_opening_tag(&self) -> String {
-        let mut s = format!("<svg ");
+        let mut s = format!("<svg");
 
         let mut attr = Attributes::new();
         attr.add("width", &self.width);

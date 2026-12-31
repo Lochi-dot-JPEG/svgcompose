@@ -33,12 +33,12 @@ impl ElementType for Rectangle {
         attr.add("fill", &self.fill.hex());
 
         s.push_str(&attr.render());
-        s.push('>');
+        s.push_str(" />");
         return s;
     }
 
     fn is_container(&self) -> bool {
-        true
+        false
     }
 
     fn render_closing_tag(&self) -> String {

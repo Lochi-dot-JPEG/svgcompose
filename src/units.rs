@@ -66,16 +66,43 @@ impl Rect {
 }
 
 pub struct Font<'a> {
-    pub data: &'a [u8],
+    pub data: Option<&'a [u8]>,
     pub family: Option<&'a str>,
-    pub size: f32,
-    pub weight: Option<f32>,
+    pub size: Option<f32>,
+    pub weight: Option<&'a str>,
     pub style: Option<&'a str>,
 }
 
 impl<'a> Font<'a> {
+    pub fn new(
+        data: &'a [u8],
+        family: &'a str,
+        size: f32,
+        weight: Option<&'a str>,
+        style: Option<&'a str>,
+    ) -> Font<'a> {
+        Font {
+            data: Some(data),
+            family: Some(family),
+            size: Some(size),
+            weight: weight,
+            style: style,
+        }
+    }
+
+    pub fn empty() -> Font<'a> {
+        Font {
+            data: None,
+            family: None,
+            size: None,
+            weight: None,
+            style: None,
+        }
+    }
     pub fn add_to_attributes(&self, attributes: &mut Attributes) {
-        attributes.add("font-size", &self.size);
+        if let Some(size) = &self.size {
+            attributes.add("font-size", size);
+        }
         if let Some(family) = &self.family {
             attributes.add("font-family", family);
         }

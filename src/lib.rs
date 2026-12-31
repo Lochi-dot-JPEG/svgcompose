@@ -76,67 +76,45 @@ impl<'a> File<'a> {
 
 #[cfg(test)]
 mod tests {
-    /*
+
     use super::*;
 
     #[test]
-    fn correct_root_name() {
-        let result = File::new();
-        assert_eq!(result.root.name, "svg");
-    }
-
-    #[test]
-    fn correct_root_values() {
-        let mut file = File::new();
-        let root_attribute = file.root.attributes.get(OPENING_TAG_ATTRIBUTE.0);
-        assert_eq!(root_attribute.unwrap(), OPENING_TAG_ATTRIBUTE.1);
-    }
-
-    #[test]
-    fn setting_root_size() {
-        let mut result = File::new();
-        result.width(100);
-        result.height(600);
-        assert!(
-            result.root.attributes.get("width").unwrap() == "100"
-                && result.root.attributes.get("height").unwrap() == "600"
+    fn empty_render() {
+        let result = File::new(16, 8);
+        assert_eq!(
+            result.root.render_to_string(),
+            r#"<svg height="8" width="16" xmlns="http://www.w3.org/2000/svg"></svg>"#
         );
     }
 
     #[test]
     fn render_minimal() {
-        let mut result = File::new();
-        result.width(100);
-        result.height(600);
+        let mut result = File::new(100, 600);
 
         const MINIMAL_RENDER: &str =
             r#"<svg height="600" width="100" xmlns="http://www.w3.org/2000/svg"></svg>"#;
         assert_eq!(result.render(), MINIMAL_RENDER);
-    }TODO */
+    }
 
-    /* TODO add back without percentages
     #[test]
     fn render_rectangle() {
-        let mut file = File::new();
-        let w = 100;
-        let h = 600;
-        file.width(w);
-        file.height(600);
+        let mut file = File::new(100, 600);
         let rect = Rect::new(
             Measure::px(1.),
             Measure::px(2.),
-            Measure::pc(3.),
-            Measure::pc(4.),
+            Measure::px(3.),
+            Measure::px(4.),
         );
         let rectangle = Rectangle::new(rect).fill(Color {
             r: 255,
             g: 0,
             b: 128,
         });
-        file.append_element(rectangle.to_element());
+        file.append_element(Element::new(rectangle));
 
         const MINIMAL_RENDER: &str = r##"<svg height="600" width="100" xmlns="http://www.w3.org/2000/svg">
-<rect fill="#ff0080" height="4%" width="3%" x="1" y="2"/>
+<rect fill="#ff0080" height="4" width="3" x="1" y="2" />
 </svg>"##;
         assert_eq!(file.render(), MINIMAL_RENDER);
     }
@@ -144,14 +122,14 @@ mod tests {
     #[test]
     #[should_panic]
     fn add_child_to_without_container_tag() {
-        let mut file = File::new();
-        file.width(100);
-        file.height(100);
-        //let rect = Rect::new(Px(1.), Px(2.), Pc(3.), Pc(4.));
-        let rectangle = Rectangle::new(rect);
-        //let rect2 = Rect::new(Px(1.), Px(2.), Pc(3.), Pc(4.));
-        let rectangle2 = Rectangle::new(rect2);
-        rectangle.to_element().add_child(rectangle2.to_element());
+        let rect = Rect::new(
+            Measure::px(1.),
+            Measure::px(2.),
+            Measure::px(3.),
+            Measure::px(4.),
+        );
+        let rectangle = Rectangle::new(rect.clone());
+        let rectangle2 = Rectangle::new(rect);
+        Element::new(rectangle).add_child(Element::new(rectangle2));
     }
-    */
 }
